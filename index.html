@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="theme-color" content="#1f4e9c">
+<script>if(!(window.google&&google.script&&google.script.run)){document.write('<script src="config.js"><\/script>');}</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari","Segoe UI",Roboto,sans-serif;background:#f3f5f9;color:#1c2330;font-size:16px}
+#top{position:sticky;top:0;z-index:5;background:#1f4e9c;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#top b{font-size:15px}
+.net{font-size:12px;padding:3px 9px;border-radius:12px;background:#fff;color:#111;white-space:nowrap}
+.net.off{background:#ffd9d6;color:#9b1c10}.net.on{background:#d7f5df;color:#14602a}
+#app{max-width:640px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 10px;font-size:18px}h3{margin:12px 0 6px;font-size:16px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+select,input[type=text],input[type=tel],input[type=number]{width:100%;padding:12px;font-size:16px;border:1.5px solid #c8d0de;border-radius:10px;background:#fff}
+select:focus,input:focus{outline:none;border-color:#1f4e9c}
+.btn{display:block;width:100%;padding:14px;margin-top:12px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#1f4e9c;color:#fff}
+.btn.sec{background:#e4e9f3;color:#1f4e9c}.btn.ok{background:#1b8a3e}.btn.warn{background:#c0392b}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:#e4e9f3}
+.pill.i{background:#ffe9c7;color:#8a4b00}.pill.l{background:#dbeeff;color:#0b4a8a}
+.small{font-size:13px;color:#566}
+.banner{padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.banner.g{background:#d7f5df;color:#14602a}.banner.y{background:#fff3cd;color:#7a5b00}.banner.r{background:#ffd9d6;color:#9b1c10}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:60px;padding:11px 6px;border:1.5px solid #c8d0de;background:#fff;border-radius:10px;font-size:15px;font-weight:600}
+.seg button.on{background:#1f4e9c;border-color:#1f4e9c;color:#fff}
+.kidcard{border:1.5px solid #e1e6f0;border-radius:12px;padding:10px;margin:10px 0}
+.kidcard .no{font-weight:700;color:#1f4e9c;font-size:14px;margin-bottom:4px}
+.kidcard.err{border-color:#c0392b;background:#fff6f5}
+.kidbar{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kname{font-size:22px;font-weight:800}
+.prog{height:8px;background:#e4e9f3;border-radius:6px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:#1b8a3e}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{position:relative;border-radius:14px;padding:22px 6px;text-align:center;font-size:34px;font-weight:700;border:3px solid #1b8a3e;background:#e3f6e8;color:#0d4d1f;user-select:none}
+.tile.bad{border-color:#c0392b;background:#fde4e1;color:#8a1f12}
+.tile.na{border-color:#b9bfca;background:#eceef2;color:#99a;pointer-events:none}
+.tile .mk{position:absolute;top:4px;right:8px;font-size:16px}
+.score{font-size:18px;font-weight:700;text-align:center;margin:12px 0 0}
+details{background:#fff8e6;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+details ol{margin:6px 0 2px;padding-left:20px}details li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 5px;border-bottom:1px solid #e6eaf2;text-align:left}th{background:#f0f3fa;font-size:13px}
+td.c,th.c{text-align:center}
+.g1{color:#b3261e;font-weight:700}.g2{color:#14602a;font-weight:700}
+.stat{display:flex;gap:8px;margin:8px 0}.stat div{flex:1;background:#f0f3fa;border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
+#toast.show{opacity:.95}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#modal.show{display:flex}#modal .box{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{margin-top:0}
+.spin{text-align:center;padding:40px 10px;color:#566}
+</style>
+</head>
+<body>
+<div id="top"><b>रिमीडियल बेसलाइन आकलन · कक्षा 2-3</b><span id="net" class="net on">ऑनलाइन</span></div>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+(function () {
+'use strict';
+var WORDS = ['मग', 'जाल', 'पुल', 'टोपी', 'हाथी', 'मटर', 'दवाई', 'चिमटा', 'मिठाई', 'खरगोश'];
+var NUMS = ['7', '18', '24', '37', '35', '54', '66', '75', '83', '94'];
+var CASTES = ['SC', 'ST', 'OBC', 'General'];
+var LANG_G1_MAX = 5, MATH_G1_MAX = 7, RUN = 4;
+var K_MASTER = 'rb_master_v1', K_OUT = 'rb_outbox_v1', K_DRAFT = 'rb_draft_';
+
+var HAS_GS = !!(window.google && google.script && google.script.run);
+var API_URL = window.API_URL || '';
+var mem = {};
+var store = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+};
+
+var M = null, S = null, INFO = null, SENT = null;
+var UI = { block: '', cluster: '', ud: '' };
+var autoT = null, draftT = null, syncing = false, busy = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uniq(a) { var o = {}; a.forEach(function (x) { o[x] = 1; }); return Object.keys(o).sort(); }
+function uuid() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ''; }, 2600); }
+
+function gs(fn, args, ms) { return HAS_GS ? gsRun(fn, args, ms) : apiCall(fn, args, ms); }
+function apiCall(fn, args, ms) {
+  if (!API_URL || API_URL.indexOf('http') !== 0) return Promise.reject(new Error('config.js में API_URL नहीं डाला गया'));
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 30000);
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [] }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { clearTimeout(t); if (j && j.error) throw new Error(j.error); return j.result; })
+    .catch(function (e) { clearTimeout(t); throw e; });
+}
+function gsRun(fn, args, ms) {
+  return new Promise(function (res, rej) {
+    var done = false, t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, ms || 30000);
+    try {
+      var r = google.script.run
+        .withSuccessHandler(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } })
+        .withFailureHandler(function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+      r[fn].apply(r, args || []);
+    } catch (e) { clearTimeout(t); rej(e); }
+  });
+}
+
+// ---------- assessment logic ----------
+function derive(taps) {
+  var run = 0, cut = -1, i;
+  for (i = 0; i < taps.length; i++) {
+    if (taps[i]) { run++; if (run >= RUN) { cut = i; break; } } else run = 0;
+  }
+  var st = taps.map(function (t, j) { return (cut >= 0 && j > cut) ? 2 : (t ? 0 : 1); });
+  return { st: st, cut: cut };
+}
+function score(taps) { return derive(taps).st.filter(function (x) { return x === 1; }).length; }
+function toStr(taps) { return derive(taps).st.join(''); }
+function grpL(s) { return s <= LANG_G1_MAX ? 1 : 2; }
+function grpM(s) { return s <= MATH_G1_MAX ? 1 : 2; }
+function gLabel(g) { return g === 1 ? '<span class="g1">समूह-1</span>' : '<span class="g2">समूह-2</span>'; }
+
+// ---------- state ----------
+function newKid(cls) { return { id: uuid(), cls: cls, name: '', gender: '', caste: '', w: [0,0,0,0,0,0,0,0,0,0].map(Boolean), n: [0,0,0,0,0,0,0,0,0,0].map(Boolean), done: false }; }
+function newState(row) {
+  return { v: 1, ud: row[0], step: 'info', updated: Date.now(), subId: uuid(),
+    teacher: { sel: '', name: '', mobile: '' },
+    cls: { '2': { enr: String(row[7] || ''), pre: '' }, '3': { enr: String(row[8] || ''), pre: '' } },
+    kids: [], rc: 2, cur: 0, stage: 'words' };
+}
+function rowOf(ud) { return M && M.rows.filter(function (r) { return r[0] === ud; })[0]; }
+function save() {
+  if (!S) return;
+  S.updated = Date.now();
+  store.set(K_DRAFT + S.ud, JSON.stringify(S));
+  clearTimeout(draftT); draftT = setTimeout(pushDraft, 6000);
+}
+function pushDraft() {
+  if (!S || S.step === 'info' && !S.teacher.name || !navigator.onLine) return;
+  gs('saveDraft', [S.ud, JSON.stringify(S), S.teacher.name], 20000).catch(function () { });
+}
+function loadDraft(ud) { try { return JSON.parse(store.get(K_DRAFT + ud)); } catch (e) { return null; } }
+function getOut() { try { return JSON.parse(store.get(K_OUT)) || []; } catch (e) { return []; } }
+function setOut(a) { store.set(K_OUT, JSON.stringify(a)); }
+
+// ---------- views ----------
+function render() {
+  var h;
+  if (!S) h = viewHome();
+  else if (S.step === 'info') h = viewInfo();
+  else if (S.step === 'roster') h = viewRoster();
+  else if (S.step === 'assess') h = viewAssess();
+  else if (S.step === 'summary') h = viewSummary();
+  else if (S.step === 'sent') h = viewSent();
+  $('app').innerHTML = h;
+  updateNet();
+}
+function opts(list, sel, ph) {
+  return '<option value="">' + ph + '</option>' + list.map(function (x) { return '<option value="' + esc(x) + '"' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+}
+function outBanner() {
+  var o = getOut();
+  if (!o.length) return '';
+  var bad = o.filter(function (x) { return x.err; }).length;
+  return '<div class="banner ' + (bad ? 'r' : 'y') + '">📤 ' + o.length + ' आकलन भेजना बाकी है। नेटवर्क मिलते ही अपने-आप भेज दिए जाएँगे।' + (bad ? ' (कुछ में त्रुटि: ' + esc(o.filter(function (x) { return x.err; })[0].err) + ')' : '') +
+    '<button class="btn sec" data-act="syncnow" style="margin-top:8px;padding:9px;font-size:15px">अभी भेजें</button></div>';
+}
+function viewHome() {
+  if (!M) return outBanner() + '<div class="spin">⏳ स्कूलों की सूची लोड हो रही है…<br><span class="small">पहली बार नेटवर्क चाहिए</span><button class="btn sec" data-act="reload">दोबारा कोशिश</button></div>';
+  var blocks = uniq(M.rows.map(function (r) { return r[1]; }));
+  var cl = UI.block ? uniq(M.rows.filter(function (r) { return r[1] === UI.block; }).map(function (r) { return r[2]; })) : [];
+  var sc = UI.cluster ? M.rows.filter(function (r) { return r[1] === UI.block && r[2] === UI.cluster; }).sort(function (a, b) { return a[3].localeCompare(b[3]); }) : [];
+  var sel = rowOf(UI.ud);
+  var h = outBanner() + '<div class="card"><h2>अपना स्कूल चुनें</h2>' +
+    '<label>1. ब्लॉक</label><select data-bind="block">' + opts(blocks, UI.block, '-- ब्लॉक चुनें --') + '</select>';
+  if (UI.block) h += '<label>2. संकुल</label><select data-bind="cluster">' + opts(cl, UI.cluster, '-- संकुल चुनें --') + '</select>';
+  if (UI.cluster) {
+    h += '<label>3. स्कूल (' + sc.length + ')</label><select data-bind="school"><option value="">-- स्कूल चुनें --</option>' +
+      sc.map(function (r) { return '<option value="' + esc(r[0]) + '"' + (r[0] === UI.ud ? ' selected' : '') + '>' + esc(r[3]) + '</option>'; }).join('') + '</select>';
+  }
+  if (sel) {
+    var it = /intensive/i.test(sel[4]);
+    h += '<div style="margin-top:12px;padding:10px;background:#f0f3fa;border-radius:10px"><b>' + esc(sel[3]) + '</b><br>UDISE: <b>' + esc(sel[0]) + '</b><br>' +
+      '<span class="pill ' + (it ? 'i' : 'l') + '">' + esc(sel[4]) + '</span><br><span class="small">CAC: ' + esc(sel[5]) + '</span></div>' +
+      '<button class="btn" data-act="start">आकलन शुरू करें / जारी रखें →</button>';
+  }
+  h += '</div><div class="small" style="text-align:center">एक बार स्कूल चुनने के बाद पूरा आकलन ऑफ़लाइन भी चलेगा। हर कदम फ़ोन में अपने-आप सेव होता है।</div>';
+  return h;
+}
+function viewInfo() {
+  var r = rowOf(S.ud), t = S.teacher;
+  var tl = r[9] || [];
+  var h = '<div class="card"><button class="btn sec" style="margin:0 0 10px;padding:8px;font-size:14px" data-act="home">← स्कूल बदलें</button>' +
+    '<h2>' + esc(r[3]) + '</h2><span class="small">UDISE ' + esc(r[0]) + '</span> <span class="pill ' + (/intensive/i.test(r[4]) ? 'i' : 'l') + '">' + esc(r[4]) + '</span></div>';
+  if (S.restored) h += '<div class="banner g">✓ पिछला भरा हुआ डेटा वापस आ गया है।</div>';
+  if (INFO && (INFO.assessed['2'].length || INFO.assessed['3'].length)) {
+    h += '<div class="banner y">इस स्कूल में पहले आकलित: कक्षा 2 – <b>' + INFO.assessed['2'].length + '</b> बच्चे, कक्षा 3 – <b>' + INFO.assessed['3'].length + '</b> बच्चे। आज केवल <b>बचे हुए / नए</b> बच्चों का ही आकलन करें।</div>';
+  }
+  h += '<div class="card"><h3>शिक्षक की जानकारी</h3><label>आकलन करने वाले शिक्षक</label><select data-bind="tsel"><option value="">-- चुनें --</option>' +
+    tl.map(function (x, i) { return '<option value="' + i + '"' + (String(t.sel) === String(i) ? ' selected' : '') + '>' + esc(x[0] ? x[0] : 'नाम दर्ज नहीं · ' + x[1]) + '</option>'; }).join('') +
+    '<option value="x"' + (t.sel === 'x' ? ' selected' : '') + '>अन्य शिक्षक (नाम लिखें)</option></select>' +
+    '<label>शिक्षक का नाम</label><input type="text" data-bind="tname" value="' + esc(t.name) + '" placeholder="शिक्षक का नाम लिखें">' +
+    '<label>मोबाइल नंबर (10 अंक)</label><input type="tel" inputmode="numeric" maxlength="10" data-bind="tmob" value="' + esc(t.mobile) + '" placeholder="98XXXXXXXX"></div>';
+  [2, 3].forEach(function (c) {
+    h += '<div class="card"><h3>कक्षा ' + c + '</h3><div class="row"><div><label>कुल दर्ज बच्चे</label><input type="number" inputmode="numeric" min="0" data-bind="enr' + c + '" value="' + esc(S.cls[c].enr) + '"></div>' +
+      '<div><label>आज उपस्थित (आकलन होगा)</label><input type="number" inputmode="numeric" min="0" data-bind="pre' + c + '" value="' + esc(S.cls[c].pre) + '" placeholder="0"></div></div></div>';
+  });
+  h += '<button class="btn" data-act="toroster">आगे — बच्चों की जानकारी →</button>';
+  return h;
+}
+function kidsOf(c) { return S.kids.filter(function (k) { return k.cls === c; }); }
+function viewRoster() {
+  var c = S.rc, ks = kidsOf(c);
+  var prev = INFO ? (INFO.assessed[String(c)] || []).map(function (x) { return x.toLowerCase(); }) : [];
+  var h = '<div class="card"><h2>कक्षा ' + c + ' — बच्चों की जानकारी</h2><div class="small">आज उपस्थित ' + ks.length + ' बच्चे। नाम, लड़का/लड़की और वर्ग भरें।</div>';
+  ks.forEach(function (k, i) {
+    var dup = k.name && prev.indexOf(k.name.trim().toLowerCase()) >= 0;
+    h += '<div class="kidcard" id="kc-' + k.id + '"><div class="no">बच्चा ' + (i + 1) + '</div>' +
+      '<input type="text" data-bind="kname" data-id="' + k.id + '" value="' + esc(k.name) + '" placeholder="बच्चे का नाम">' +
+      '<div class="small" id="dup-' + k.id + '" style="color:#b3261e">' + (dup ? '⚠ इसी नाम का बच्चा पहले आकलित है' : '') + '</div>' +
+      '<div class="seg" style="margin:8px 0">' +
+      '<button data-act="gender" data-id="' + k.id + '" data-v="M" class="' + (k.gender === 'M' ? 'on' : '') + '">लड़का</button>' +
+      '<button data-act="gender" data-id="' + k.id + '" data-v="F" class="' + (k.gender === 'F' ? 'on' : '') + '">लड़की</button></div>' +
+      '<div class="seg">' + CASTES.map(function (cs) { return '<button data-act="caste" data-id="' + k.id + '" data-v="' + cs + '" class="' + (k.caste === cs ? 'on' : '') + '">' + cs + '</button>'; }).join('') + '</div></div>';
+  });
+  h += '</div><div class="nav"><button class="btn sec" data-act="roster_back">← पीछे</button><button class="btn" data-act="roster_next">आगे →</button></div>';
+  return h;
+}
+function curKid() { return S.kids[S.cur]; }
+function doneCount() { return S.kids.filter(function (k) { return k.done; }).length; }
+function viewAssess() {
+  var k = curKid(), tot = S.kids.length;
+  var h = '<div class="kidbar"><div class="small">कक्षा ' + k.cls + ' · बच्चा ' + (S.cur + 1) + '/' + tot + '</div><div class="kname">' + esc(k.name) + '</div>' +
+    '<div class="prog"><i style="width:' + Math.round(doneCount() * 100 / tot) + '%"></i></div></div>';
+  if (S.stage === 'result') {
+    var ls = score(k.w), ms = score(k.n), last = S.kids.filter(function (x) { return !x.done && x !== k; }).length === 0;
+    h += '<div class="card"><h2>' + esc(k.name) + ' का परिणाम</h2><div class="stat"><div>भाषा<b>' + ls + '/10</b>' + gLabel(grpL(ls)) + '</div><div>गणित<b>' + ms + '/10</b>' + gLabel(grpM(ms)) + '</div></div></div>' +
+      '<div class="nav"><button class="btn sec" data-act="a_back">← सुधारें</button><button class="btn ok" data-act="a_next">' + (last ? 'सभी पूरे — सारांश देखें' : 'अगला बच्चा →') + '</button></div>';
+    return h;
+  }
+  var isW = S.stage === 'words', arr = isW ? k.w : k.n, items = isW ? WORDS : NUMS, d = derive(arr);
+  h += '<div class="card"><h2>' + (isW ? '📖 भाषा — शब्द पठन' : '🔢 गणित — संख्या पहचान (0-99)') + '</h2>' +
+    '<details><summary><b>निर्देश (देखें)</b></summary><ol>' +
+    (isW ? '<li>बच्चे को शब्द पढ़ने को कहें; हर शब्द के लिए 5-10 सेकंड दें।</li><li>बच्चा <b>गलत</b> पढ़े या न पढ़ पाए तो उस शब्द को <b>छुएँ</b> (लाल ✗ हो जाएगा)। सही शब्दों को न छुएँ — वे हरे रहेंगे।</li><li>दोबारा खुद ठीक पढ़ दे, या पहले हिज्जे करके फिर पूरा पढ़े → सही मानें।</li>' :
+      '<li>बारी-बारी से संख्याएँ पढ़ने को कहें। न पढ़ पाए तो उँगली रखकर पूछें।</li><li><b>गलत</b> या न पढ़ी गई संख्या को <b>छुएँ</b> (लाल ✗)। सही को न छुएँ — हरी रहेंगी।</li>') +
+    '<li>लगातार 4 गलत होने पर आगे का आकलन अपने-आप रुक जाएगा।</li></ol></details>' +
+    '<div class="grid">' + items.map(function (it, i) {
+      var s = d.st[i], cl = s === 0 ? 'bad' : (s === 2 ? 'na' : '');
+      return '<div class="tile ' + cl + '" data-act="tap" data-i="' + i + '">' + it + '<span class="mk">' + (s === 0 ? '✗' : (s === 2 ? '–' : '✓')) + '</span></div>';
+    }).join('') + '</div>' +
+    '<div class="score">सही: ' + d.st.filter(function (x) { return x === 1; }).length + ' / 10</div>' +
+    (d.cut >= 0 ? '<div class="banner r" style="margin-top:10px">लगातार 4 गलत — आगे के ' + (isW ? 'शब्द' : 'अंक') + ' गलत गिने गए।</div>' : '') + '</div>' +
+    '<div class="nav"><button class="btn sec" data-act="a_back">← पिछला</button><button class="btn" data-act="a_fwd">' + (isW ? 'शब्द पूरे — गणित →' : 'संख्या पूरी — परिणाम →') + '</button></div>';
+  return h;
+}
+function today() { return new Date().toLocaleDateString('hi-IN'); }
+function summaryTable(c) {
+  var ks = kidsOf(c);
+  if (!ks.length) return '';
+  var l1 = 0, m1 = 0;
+  var rows = ks.map(function (k, i) {
+    var ls = score(k.w), ms = score(k.n); if (grpL(ls) === 1) l1++; if (grpM(ms) === 1) m1++;
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(k.name) + '<br><span class="small">' + (k.gender === 'M' ? 'लड़का' : 'लड़की') + ' · ' + esc(k.caste) + '</span></td><td class="c">' + ls + '/10<br>' + gLabel(grpL(ls)) + '</td><td class="c">' + ms + '/10<br>' + gLabel(grpM(ms)) + '</td>' +
+      (S.step === 'summary' ? '<td class="c"><button data-act="edit" data-id="' + k.id + '" style="border:0;background:#e4e9f3;border-radius:8px;padding:6px 9px">✎</button></td>' : '') + '</tr>';
+  }).join('');
+  return '<div class="card"><h3>कक्षा ' + c + ' (' + ks.length + ' बच्चे)</h3><table><tr><th>#</th><th>बच्चा</th><th class="c">भाषा</th><th class="c">गणित</th>' + (S.step === 'summary' ? '<th></th>' : '') + '</tr>' + rows + '</table>' +
+    '<div class="stat"><div>भाषा समूह-1<b>' + l1 + '</b></div><div>गणित समूह-1<b>' + m1 + '</b></div></div></div>';
+}
+function viewSummary() {
+  var r = rowOf(S.ud);
+  return '<div class="card"><h2>सारांश</h2><b>' + esc(r[3]) + '</b><br>UDISE ' + esc(r[0]) + ' · ' + esc(r[4]) + '<br>शिक्षक: ' + esc(S.teacher.name) + ' (' + esc(S.teacher.mobile) + ')<br>दिनांक: ' + today() +
+    '<div class="small" style="margin-top:6px">📸 चाहें तो इस पेज का स्क्रीनशॉट अपने पास रख लें।</div></div>' +
+    summaryTable(2) + summaryTable(3) +
+    '<button class="btn ok" data-act="submit">✔ डेटा सबमिट करें</button>' +
+    '<button class="btn sec" data-act="home">बाद में — स्कूल बदलें (डेटा सुरक्षित रहेगा)</button>';
+}
+function viewSent() {
+  var ob = getOut().filter(function (x) { return x.p.subId === SENT.subId; })[0];
+  var h = '<div class="card" style="text-align:center">';
+  if (!ob) h += '<div style="font-size:54px">✅</div><h2>डेटा सफलतापूर्वक भेज दिया गया</h2><div class="small">धन्यवाद! ' + SENT.count + ' बच्चों का आकलन दर्ज हो गया।</div>';
+  else if (ob.err) h += '<div style="font-size:54px">⚠️</div><h2>भेजने में त्रुटि</h2><div class="small">' + esc(ob.err) + '</div>';
+  else h += '<div style="font-size:54px">📶</div><h2>नेटवर्क आते ही भेज दिया जाएगा</h2><div class="small">डेटा आपके फ़ोन में सुरक्षित है। नेटवर्क में आकर यही लिंक खोले रखें या दोबारा खोलें — अपने-आप सबमिट हो जाएगा।</div>';
+  h += '</div>' + summaryTable(2) + summaryTable(3) +
+    '<button class="btn" data-act="more">इसी स्कूल के और बच्चों का आकलन करें</button><button class="btn sec" data-act="home">दूसरा स्कूल चुनें</button>';
+  return h;
+}
+
+// ---------- actions ----------
+function derivedCutFor(k) { return derive(S.stage === 'words' ? k.w : k.n).cut; }
+function warn(m) { toast('⚠ ' + m); }
+
+function startSchool(ud) {
+  if (busy) return; busy = true;
+  var row = rowOf(ud);
+  $('app').innerHTML = '<div class="spin">⏳ स्कूल का डेटा जाँच रहे हैं…</div>';
+  var local = loadDraft(ud);
+  var p = navigator.onLine ? gs('getSchoolInfo', [ud], 15000).catch(function () { return null; }) : Promise.resolve(null);
+  p.then(function (info) {
+    INFO = info ? { assessed: info.assessed } : null;
+    var remote = null;
+    if (info && info.draft) { try { remote = JSON.parse(info.draft); } catch (e) { } }
+    var pick = local;
+    if (remote && (!local || remote.updated > local.updated)) pick = remote;
+    if (pick && pick.step !== 'sent') { S = pick; S.restored = true; toast('पिछला भरा हुआ डेटा वापस आ गया ✓'); }
+    else { S = newState(row); }
+    save(); busy = false; render(); window.scrollTo(0, 0);
+  });
+}
+
+function syncKids() {
+  [2, 3].forEach(function (c) {
+    var want = parseInt(S.cls[c].pre, 10) || 0, have = kidsOf(c), i;
+    if (have.length < want) { for (i = have.length; i < want; i++) S.kids.push(newKid(c)); }
+    else if (have.length > want) {
+      var extra = have.length - want;
+      for (i = S.kids.length - 1; i >= 0 && extra > 0; i--) {
+        var k = S.kids[i];
+        if (k.cls === c && !k.done && !k.w.some(Boolean) && !k.n.some(Boolean)) { S.kids.splice(i, 1); extra--; }
+      }
+      if (extra > 0) { S.cls[c].pre = String(want + extra); warn('कक्षा ' + c + ': आकलन हो चुके बच्चे कम नहीं किए जा सकते'); }
+    }
+  });
+  S.kids.sort(function (a, b) { return a.cls - b.cls; });
+}
+
+function toRoster() {
+  var t = S.teacher;
+  if (!t.name.trim()) return warn('शिक्षक का नाम चुनें/लिखें');
+  if (!/^[6-9]\d{9}$/.test(t.mobile)) return warn('सही 10 अंकों का मोबाइल नंबर लिखें');
+  var total = 0;
+  for (var c = 2; c <= 3; c++) {
+    var e = S.cls[c].enr, p = S.cls[c].pre;
+    if (e === '' || isNaN(+e) || +e < 0) return warn('कक्षा ' + c + ': कुल दर्ज बच्चे लिखें');
+    if (p === '' || isNaN(+p) || +p < 0) return warn('कक्षा ' + c + ': आज उपस्थित बच्चे लिखें (0 भी चलेगा)');
+    if (+p > +e) return warn('कक्षा ' + c + ': उपस्थित बच्चे कुल दर्ज से ज़्यादा हैं');
+    if (+p > 60) return warn('कक्षा ' + c + ': संख्या जाँचें');
+    total += +p;
+  }
+  if (total < 1) return warn('कम से कम एक बच्चे का आकलन होना चाहिए');
+  syncKids();
+  S.rc = kidsOf(2).length ? 2 : 3;
+  S.step = 'roster'; save(); render(); window.scrollTo(0, 0);
+}
+
+function rosterNext() {
+  var ks = kidsOf(S.rc);
+  for (var i = 0; i < ks.length; i++) {
+    var k = ks[i];
+    if (!k.name.trim() || !k.gender || !k.caste) {
+      var el = $('kc-' + k.id); if (el) { el.classList.add('err'); el.scrollIntoView({ block: 'center' }); }
+      return warn('कक्षा ' + S.rc + ' · बच्चा ' + (i + 1) + ': नाम, लड़का/लड़की और वर्ग भरें');
+    }
+  }
+  if (S.rc === 2 && kidsOf(3).length) { S.rc = 3; save(); render(); window.scrollTo(0, 0); return; }
+  var first = S.kids.findIndex(function (k) { return !k.done; });
+  if (first < 0) { S.step = 'summary'; } else { S.cur = first; S.stage = 'words'; S.step = 'assess'; }
+  save(); render(); window.scrollTo(0, 0);
+}
+function rosterBack() {
+  if (S.rc === 3 && kidsOf(2).length) { S.rc = 2; } else { S.step = 'info'; }
+  save(); render(); window.scrollTo(0, 0);
+}
+
+function tap(i) {
+  var k = curKid(), arr = S.stage === 'words' ? k.w : k.n;
+  var d0 = derive(arr);
+  if (d0.cut >= 0 && i > d0.cut) return;
+  arr[i] = !arr[i];
+  var d1 = derive(arr);
+  save(); render();
+  if (d0.cut < 0 && d1.cut >= 0) {
+    toast('लगातार 4 गलत — अगले चरण पर जा रहे हैं');
+    clearTimeout(autoT);
+    autoT = setTimeout(function () { if (S && S.step === 'assess' && S.stage !== 'result' && derivedCutFor(curKid()) >= 0) advance(); }, 1400);
+  }
+}
+function advance() {
+  clearTimeout(autoT);
+  S.stage = S.stage === 'words' ? 'nums' : 'result';
+  save(); render(); window.scrollTo(0, 0);
+}
+function aBack() {
+  clearTimeout(autoT);
+  if (S.stage === 'result') S.stage = 'nums';
+  else if (S.stage === 'nums') S.stage = 'words';
+  else {
+    var prev = S.cur - 1;
+    if (prev >= 0 && !S.kids[S.cur].done && false) { }
+    S.step = 'summary';
+    if (S.kids.some(function (k) { return !k.done; })) { S.rc = S.kids[S.cur].cls; S.step = 'roster'; }
+  }
+  save(); render(); window.scrollTo(0, 0);
+}
+function aNext() {
+  var k = curKid(); k.done = true;
+  var nxt = -1, i;
+  for (i = S.cur + 1; i < S.kids.length; i++) if (!S.kids[i].done) { nxt = i; break; }
+  if (nxt < 0) for (i = 0; i < S.kids.length; i++) if (!S.kids[i].done) { nxt = i; break; }
+  if (nxt < 0) { S.step = 'summary'; } else { S.cur = nxt; S.stage = 'words'; }
+  save(); render(); window.scrollTo(0, 0);
+}
+
+function modal(html) { $('mbox').innerHTML = html; $('modal').className = 'show'; }
+function closeModal() { $('modal').className = ''; }
+function askSubmit() {
+  var n = S.kids.length;
+  modal('<h3 style="margin-top:0">सबमिट करें?</h3><div>' + n + ' बच्चों का आकलन भेजा जाएगा। सबमिट के बाद इन्हें बदला नहीं जा सकेगा (बाद में नए बच्चे जोड़े जा सकते हैं)।</div>' +
+    '<div class="row"><button class="btn sec" data-act="mclose">रद्द करें</button><button class="btn ok" data-act="doSubmit">हाँ, सबमिट करें</button></div>');
+}
+function doSubmit() {
+  closeModal();
+  if (S.kids.some(function (k) { return !k.done; })) return warn('सभी बच्चों का आकलन पूरा करें');
+  var p = { subId: S.subId, ud: S.ud, teacher: { name: S.teacher.name.trim(), mobile: S.teacher.mobile }, cls: S.cls,
+    kids: S.kids.map(function (k) { return { id: k.id, cls: k.cls, name: k.name.trim(), gender: k.gender, caste: k.caste, w: toStr(k.w), n: toStr(k.n) }; }) };
+  var ob = getOut(); ob.push({ p: p, t: Date.now() }); setOut(ob);
+  clearTimeout(draftT);
+  store.del(K_DRAFT + S.ud);
+  SENT = { subId: S.subId, count: S.kids.length };
+  S.step = 'sent'; render(); window.scrollTo(0, 0);
+  syncOutbox();
+}
+
+function syncOutbox() {
+  if (syncing || !navigator.onLine) { updateNet(); return Promise.resolve(); }
+  var ob = getOut();
+  if (!ob.length) return Promise.resolve();
+  syncing = true;
+  var chain = Promise.resolve();
+  ob.slice().forEach(function (item) {
+    chain = chain.then(function () {
+      if (item.stop) return;
+      return gs('submitAssessment', [item.p], 60000).then(function (res) {
+        var cur = getOut();
+        if (res && res.ok) { setOut(cur.filter(function (x) { return x.p.subId !== item.p.subId; })); }
+        else if (res && res.retry) { item.stop = true; }
+        else {
+          cur.forEach(function (x) { if (x.p.subId === item.p.subId) x.err = (res && res.msg) || 'त्रुटि'; });
+          setOut(cur);
+        }
+      }).catch(function () { item.stop = true; });
+    });
+  });
+  return chain.then(function () {
+    syncing = false;
+    if (S && (S.step === 'sent' || !S)) render(); else if (!S) render(); else updateNet();
+  });
+}
+
+function updateNet() {
+  var el = $('net'), on = navigator.onLine, n = getOut().length;
+  el.className = 'net ' + (on ? 'on' : 'off');
+  el.textContent = (on ? 'ऑनलाइन' : 'ऑफ़लाइन') + (n ? ' · ' + n + ' बाकी' : '');
+}
+
+function loadMaster(force) {
+  if (!navigator.onLine && M && !force) return;
+  gs('getMaster', [], 45000).then(function (m) {
+    M = m; store.set(K_MASTER, JSON.stringify(m));
+    if (!S && !UI.block) render();
+  }).catch(function () { if (!M) render(); });
+}
+
+// ---------- events ----------
+$('app').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.dataset.act, id = t.dataset.id, v = t.dataset.v, k;
+  if (a === 'start') startSchool(UI.ud);
+  else if (a === 'home') { if (S) save(); if (S && S.step === 'sent') { } S = null; INFO = null; SENT = null; UI.ud = ''; render(); }
+  else if (a === 'more') { var ud = S.ud; S = null; SENT = null; startSchool(ud); }
+  else if (a === 'reload') loadMaster(true);
+  else if (a === 'syncnow') syncOutbox();
+  else if (a === 'toroster') toRoster();
+  else if (a === 'roster_next') rosterNext();
+  else if (a === 'roster_back') rosterBack();
+  else if (a === 'gender' || a === 'caste') {
+    k = S.kids.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+    k[a] = v; save();
+    var kc = $('kc-' + id); if (kc) kc.classList.remove('err');
+    document.querySelectorAll('[data-act="' + a + '"][data-id="' + id + '"]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  }
+  else if (a === 'tap') tap(parseInt(t.dataset.i, 10));
+  else if (a === 'a_fwd') advance();
+  else if (a === 'a_back') aBack();
+  else if (a === 'a_next') aNext();
+  else if (a === 'edit') { var ix = S.kids.findIndex(function (x) { return x.id === id; }); S.kids[ix].done = false; S.cur = ix; S.stage = 'words'; S.step = 'assess'; save(); render(); window.scrollTo(0, 0); }
+  else if (a === 'submit') askSubmit();
+});
+$('modal').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'mclose') closeModal();
+  else if (t.dataset.act === 'doSubmit') doSubmit();
+});
+$('app').addEventListener('change', function (e) {
+  var b = e.target.dataset.bind; if (!b) return;
+  var v = e.target.value;
+  if (b === 'block') { UI.block = v; UI.cluster = ''; UI.ud = ''; render(); }
+  else if (b === 'cluster') { UI.cluster = v; UI.ud = ''; render(); }
+  else if (b === 'school') { UI.ud = v; render(); }
+  else if (b === 'tsel') {
+    S.teacher.sel = v;
+    if (v === 'x') { S.teacher.name = ''; S.teacher.mobile = ''; }
+    else if (v !== '') { var t = rowOf(S.ud)[9][+v]; S.teacher.name = t[0]; S.teacher.mobile = t[1]; }
+    save(); render();
+  }
+});
+$('app').addEventListener('input', function (e) {
+  var b = e.target.dataset.bind; if (!b || !S) return;
+  var v = e.target.value;
+  if (b === 'tname') S.teacher.name = v;
+  else if (b === 'tmob') { v = v.replace(/\D/g, '').slice(0, 10); e.target.value = v; S.teacher.mobile = v; }
+  else if (b === 'enr2') S.cls[2].enr = v;
+  else if (b === 'pre2') S.cls[2].pre = v;
+  else if (b === 'enr3') S.cls[3].enr = v;
+  else if (b === 'pre3') S.cls[3].pre = v;
+  else if (b === 'kname') {
+    var k = S.kids.filter(function (x) { return x.id === e.target.dataset.id; })[0]; if (!k) return;
+    k.name = v;
+    var kc = $('kc-' + k.id); if (kc) kc.classList.remove('err');
+    var prev = INFO ? (INFO.assessed[String(k.cls)] || []).map(function (x) { return x.toLowerCase(); }) : [];
+    var dp = $('dup-' + k.id); if (dp) dp.textContent = (v.trim() && prev.indexOf(v.trim().toLowerCase()) >= 0) ? '⚠ इसी नाम का बच्चा पहले आकलित है' : '';
+  }
+  save();
+});
+window.addEventListener('online', function () { updateNet(); syncOutbox(); loadMaster(); if (S) pushDraft(); });
+window.addEventListener('offline', updateNet);
+document.addEventListener('visibilitychange', function () { if (document.hidden && S) { save(); pushDraft(); } });
+window.addEventListener('pagehide', function () { if (S) { save(); pushDraft(); } });
+setInterval(function () { if (getOut().length) syncOutbox(); updateNet(); }, 30000);
+
+// ---------- init ----------
+if (!HAS_GS && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js'); } catch (e) { } }
+try { M = JSON.parse(store.get(K_MASTER)); } catch (e) { M = null; }
+render();
+loadMaster();
+syncOutbox();
+})();
+</script>
+</body>
+</html>

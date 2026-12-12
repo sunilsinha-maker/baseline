@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="theme-color" content="#1f4e9c">
+<script>if(!(window.google&&google.script&&google.script.run)){document.write('<script src="config.js"><\/script>');}</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari","Segoe UI",Roboto,sans-serif;background:#f3f5f9;color:#1c2330;font-size:15px}
+#top{background:#1f4e9c;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#top b{font-size:16px}#top .small{color:#d6e2ff}
+#wrap{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 10px;font-size:17px}h3{margin:0 0 8px;font-size:15px}
+label{display:block;font-weight:600;margin:0 0 3px;font-size:13px}
+select,input[type=text],input[type=password]{width:100%;padding:10px;font-size:15px;border:1.5px solid #c8d0de;border-radius:10px;background:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btn{padding:11px 14px;border:0;border-radius:10px;font-size:15px;font-weight:700;background:#1f4e9c;color:#fff;cursor:pointer}
+.btn.g{background:#1b8a3e}.btn.sec{background:#e4e9f3;color:#1f4e9c}.btn.wa{background:#25a244}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpi b{display:block;font-size:26px;margin-top:2px}.kpi.g b{color:#1b8a3e}.kpi.r b{color:#c0392b}.kpi.b b{color:#1f4e9c}
+.small{font-size:12.5px;color:#566}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;padding:11px;border:1.5px solid #c8d0de;background:#fff;border-radius:10px;font-weight:700;font-size:15px}
+.tabs button.on{background:#1f4e9c;color:#fff;border-color:#1f4e9c}
+.sc{border:1.5px solid #e1e6f0;border-radius:12px;padding:11px;margin-bottom:9px;background:#fff}
+.sc.pend{border-left:6px solid #c0392b}.sc.done{border-left:6px solid #1b8a3e}
+.sc .nm{font-weight:700}
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tl a{display:inline-block;padding:7px 10px;border-radius:9px;background:#eef2fb;color:#1f4e9c;text-decoration:none;font-size:13.5px;font-weight:600}
+.tl a.wa{background:#d7f5df;color:#14602a}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;background:#e4e9f3}
+.pill.i{background:#ffe9c7;color:#8a4b00}.pill.l{background:#dbeeff;color:#0b4a8a}.pill.ok{background:#d7f5df;color:#14602a}.pill.no{background:#ffd9d6;color:#9b1c10}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid #e6eaf2;text-align:left;vertical-align:top}
+th{background:#f0f3fa;font-size:12.5px;position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bar{height:9px;background:#e4e9f3;border-radius:5px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:#1b8a3e}
+.bar.r i{background:#c0392b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:.95}
+.spin{text-align:center;padding:30px;color:#566}
+</style>
+</head>
+<body>
+<div id="top"><b id="title"></b><span class="small" id="asof"></span></div>
+<div id="wrap"><div id="main"><div class="spin">⏳ लोड हो रहा है…</div></div></div>
+<div id="toast"></div>
+<script type="application/json" id="qdata"><?!= q ?></script>
+<script>
+(function () {
+'use strict';
+var HAS_GS = !!(window.google && google.script && google.script.run);
+var API_URL = window.API_URL || '';
+var QS = new URLSearchParams(location.search);
+var MODE = '<?= mode ?>';
+if (!MODE || MODE.indexOf('<' + '?') === 0) MODE = QS.get('page') === 'district' ? 'district' : 'cac';
+var Q = { block: QS.get('block') || '', cluster: QS.get('cluster') || '' };
+try { var qd = JSON.parse(document.getElementById('qdata').textContent); if (qd && typeof qd === 'object') Q = qd; } catch (e) { }
+var FORM_URL = '', DASH_URL = '';
+function setUrls(gsUrl) {
+  if (HAS_GS) { FORM_URL = gsUrl; DASH_URL = gsUrl; }
+  else { FORM_URL = location.origin + location.pathname.replace(/[^\/]*$/, ''); DASH_URL = location.origin + location.pathname; }
+}
+var D = null, F = null, PIN = '', AS = '';
+var T = { cac: 'pend', dist: 0 };
+var CF = { block: Q.block || '', cluster: Q.cluster || '' };
+var DF = { block: '', cluster: '', type: '', status: '', text: '' };
+var LIMIT = 150;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ''; }, 2200); }
+function gs(fn, args) {
+  if (!HAS_GS) return apiCall(fn, args);
+  return new Promise(function (res, rej) {
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+    r[fn].apply(r, args || []);
+  });
+}
+function apiCall(fn, args) {
+  if (!API_URL || API_URL.indexOf('http') !== 0) return Promise.reject(new Error('config.js में API_URL नहीं डाला गया'));
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [] }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { clearTimeout(t); if (j && j.error) throw new Error(j.error); return j.result; })
+    .catch(function (e) { clearTimeout(t); throw e; });
+}
+function opts(list, sel, ph) { return '<option value="">' + ph + '</option>' + list.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + ' value="' + esc(x) + '">' + esc(x) + '</option>'; }).join(''); }
+function uniq(a) { var o = {}; a.forEach(function (x) { o[x] = 1; }); return Object.keys(o).sort(); }
+function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+function tname(r) { return (r[9] || []).map(function (t) { return t[0] || t[1]; }); }
+function ago(s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; }
+
+// row: 0 ud,1 block,2 cluster,3 school,4 type,5 cacName,6 cacPh,7 c2enr,8 c3enr,9 teachers,10 subs,11 c2a,12 c3a,13 boys,14 girls,15 SC,16 ST,17 OBC,18 Gen,19 langG1,20 mathG1,21 langSum,22 mathSum,23 last,24 lastTeacher,25 lastMobile
+
+// ================= CAC =================
+function initCac() {
+  $('title').textContent = '📋 CAC — संकुल की प्रगति (बेसलाइन आकलन)';
+  Promise.all([gs('getFilters'), HAS_GS ? gs('getUrl') : Promise.resolve('')]).then(function (v) {
+    F = v[0].blocks; setUrls(v[1]);
+    renderCac();
+    if (CF.block && CF.cluster) loadCluster();
+  }).catch(function (e) { $('main').innerHTML = '<div class="card">लोड नहीं हो सका: ' + esc(e && e.message) + '</div>'; });
+}
+function loadCluster() {
+  if (!CF.block || !CF.cluster) return;
+  $('main').querySelector('#res') && ($('res').innerHTML = '<div class="spin">⏳ डेटा आ रहा है…</div>');
+  gs('getCluster', [CF.block, CF.cluster]).then(function (d) { D = d; AS = d.asOf; $('asof').textContent = 'अपडेट: ' + d.asOf; renderCacRes(); })
+    .catch(function (e) { $('res').innerHTML = '<div class="card">त्रुटि: ' + esc(e && e.message) + '</div>'; });
+}
+function renderCac() {
+  var bl = Object.keys(F).sort(), cl = CF.block ? (F[CF.block] || []) : [];
+  $('main').innerHTML = '<div class="card"><div class="filters"><div><label>ब्लॉक</label><select id="fb">' + opts(bl, CF.block, '-- ब्लॉक चुनें --') + '</select></div>' +
+    '<div><label>संकुल</label><select id="fc">' + opts(cl, CF.cluster, '-- संकुल चुनें --') + '</select></div></div></div><div id="res"></div>';
+  $('fb').onchange = function () { CF.block = this.value; CF.cluster = ''; D = null; renderCac(); };
+  $('fc').onchange = function () { CF.cluster = this.value; D = null; if (CF.cluster) loadCluster(); else $('res').innerHTML = ''; };
+  if (D) renderCacRes();
+}
+function cacLink() { return DASH_URL + '?page=cac&block=' + encodeURIComponent(CF.block) + '&cluster=' + encodeURIComponent(CF.cluster); }
+function renderCacRes() {
+  var rows = D.rows, got = rows.filter(function (r) { return r[10] > 0; }), pend = rows.filter(function (r) { return r[10] === 0; });
+  var cacN = rows.length ? rows[0][5] : '', cacP = rows.length ? rows[0][6] : '';
+  var kids = got.reduce(function (a, r) { return a + r[11] + r[12]; }, 0);
+  var h = '<div class="kpis"><div class="kpi b">कुल स्कूल<b>' + rows.length + '</b></div><div class="kpi g">डेटा आया<b>' + got.length + '</b></div><div class="kpi r">बाकी<b>' + pend.length + '</b></div><div class="kpi">पूर्ण %<b>' + pct(got.length, rows.length) + '%</b></div><div class="kpi">आकलित बच्चे<b>' + kids + '</b></div></div>' +
+    '<div class="card"><div class="bar ' + (pend.length ? '' : '') + '"><i style="width:' + pct(got.length, rows.length) + '%"></i></div><div class="small" style="margin-top:6px">CAC: <b>' + esc(cacN) + '</b>' + (cacP ? ' · <a href="tel:' + cacP + '">' + cacP + '</a>' : '') + '</div>' +
+    '<div class="tl" style="margin-top:10px"><button class="btn wa" id="bwa">📲 WhatsApp पर रिपोर्ट भेजें</button><button class="btn sec" id="bcp">🔗 इस संकुल का लिंक कॉपी</button><button class="btn sec" id="brf">🔄 रिफ्रेश</button></div></div>' +
+    '<div class="tabs"><button id="tp" class="' + (T.cac === 'pend' ? 'on' : '') + '">⏳ बाकी (' + pend.length + ')</button><button id="td" class="' + (T.cac === 'done' ? 'on' : '') + '">✅ आ चुके (' + got.length + ')</button></div><div id="list"></div>';
+  $('res').innerHTML = h;
+  $('tp').onclick = function () { T.cac = 'pend'; renderCacRes(); };
+  $('td').onclick = function () { T.cac = 'done'; renderCacRes(); };
+  $('bwa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(waText(got, pend, rows)), '_blank'); };
+  $('bcp').onclick = function () { copy(cacLink()); };
+  $('brf').onclick = loadCluster;
+  var L = '';
+  if (T.cac === 'pend') {
+    if (!pend.length) L = '<div class="card">🎉 इस संकुल के सभी स्कूलों का डेटा आ चुका है।</div>';
+    pend.forEach(function (r) {
+      L += '<div class="sc pend"><div class="nm">' + esc(r[3]) + '</div><div class="small">UDISE ' + esc(r[0]) + ' · <span class="pill ' + (/intensive/i.test(r[4]) ? 'i' : 'l') + '">' + esc(r[4]) + '</span> · कक्षा 2: ' + r[7] + ' · कक्षा 3: ' + r[8] + ' बच्चे दर्ज</div><div class="tl">';
+      (r[9] || []).forEach(function (t) {
+        L += '<span style="width:100%;font-size:13.5px"><b>' + esc(t[0] || 'शिक्षक') + '</b></span>';
+        if (t[1]) L += '<a href="tel:' + t[1] + '">📞 ' + t[1] + '</a><a class="wa" target="_blank" href="https://wa.me/91' + t[1] + '?text=' + encodeURIComponent('नमस्ते ' + (t[0] || '') + ' जी, ' + r[3] + ' का रिमीडियल बेसलाइन आकलन (कक्षा 2-3) अभी बाकी है। कृपया इस लिंक से भरें: ' + FORM_URL) + '">💬 याद दिलाएँ</a>';
+      });
+      if (!(r[9] || []).length) L += '<span class="small">शिक्षक की जानकारी उपलब्ध नहीं</span>';
+      L += '</div></div>';
+    });
+  } else {
+    if (!got.length) L = '<div class="card">अभी तक किसी स्कूल का डेटा नहीं आया।</div>';
+    got.forEach(function (r) {
+      L += '<div class="sc done"><div class="nm">' + esc(r[3]) + '</div><div class="small">UDISE ' + esc(r[0]) + ' · <span class="pill ' + (/intensive/i.test(r[4]) ? 'i' : 'l') + '">' + esc(r[4]) + '</span></div>' +
+        '<div style="margin-top:4px">शिक्षक: <b>' + esc(r[24]) + '</b> ' + (r[25] ? '· <a href="tel:' + r[25] + '">' + r[25] + '</a>' : '') + '</div>' +
+        '<div class="small">आकलित: कक्षा 2 – <b>' + r[11] + '</b>/' + r[7] + ' · कक्षा 3 – <b>' + r[12] + '</b>/' + r[8] + ' · भाषा समूह-1: ' + r[19] + ' · गणित समूह-1: ' + r[20] + '</div>' +
+        '<div class="small">अंतिम भेजा: ' + esc(ago(r[23])) + '</div></div>';
+    });
+  }
+  $('list').innerHTML = L;
+}
+function waText(got, pend, rows) {
+  var t = '📋 *रिमीडियल बेसलाइन आकलन (कक्षा 2-3)*\n' + CF.cluster + ' संकुल, ' + CF.block + ' ब्लॉक\n' + AS + ' तक\n\n' +
+    '✅ डेटा आया: *' + got.length + '/' + rows.length + '* स्कूल\n⏳ बाकी: *' + pend.length + '* स्कूल\n';
+  if (pend.length) {
+    t += '\n*बाकी स्कूल:*\n';
+    pend.forEach(function (r, i) {
+      var tt = (r[9] || []).filter(function (x) { return x[0] || x[1]; }).map(function (x) { return (x[0] || '') + (x[1] ? ' ' + x[1] : ''); }).join(', ');
+      t += (i + 1) + '. ' + r[3] + (tt ? ' — ' + tt : '') + '\n';
+    });
+  }
+  if (got.length) {
+    t += '\n*आ चुके स्कूल:*\n';
+    got.forEach(function (r, i) { t += (i + 1) + '. ' + r[3] + ' (' + (r[11] + r[12]) + ' बच्चे)\n'; });
+  }
+  t += '\nआकलन फ़ॉर्म: ' + FORM_URL;
+  return t;
+}
+function copy(s) {
+  function ok() { toast('लिंक कॉपी हो गया'); }
+  try { navigator.clipboard.writeText(s).then(ok, fallback); } catch (e) { fallback(); }
+  function fallback() { var ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { prompt('लिंक कॉपी करें:', s); } document.body.removeChild(ta); }
+}
+
+// ================= DISTRICT =================
+function initDist() {
+  $('title').textContent = '📊 जिला डैशबोर्ड — रिमीडियल बेसलाइन आकलन (कक्षा 2-3)';
+  (HAS_GS ? gs('getUrl') : Promise.resolve('')).then(setUrls);
+  loadDist();
+}
+function loadDist() {
+  gs('getDistrict', [PIN]).then(function (d) {
+    if (d.denied) {
+      $('main').innerHTML = '<div class="card" style="max-width:340px;margin:40px auto"><h2>PIN डालें</h2><input type="password" id="pin" inputmode="numeric"><p><button class="btn" id="pgo">खोलें</button></p></div>';
+      $('pgo').onclick = function () { PIN = $('pin').value; loadDist(); };
+      return;
+    }
+    D = d; $('asof').textContent = 'अपडेट: ' + d.asOf; renderDist();
+  }).catch(function (e) { $('main').innerHTML = '<div class="card">लोड नहीं हो सका: ' + esc(e && e.message) + '</div>'; });
+}
+function filtered() {
+  return D.rows.filter(function (r) {
+    if (DF.block && r[1] !== DF.block) return false;
+    if (DF.cluster && r[2] !== DF.cluster) return false;
+    if (DF.type && r[4] !== DF.type) return false;
+    if (DF.status === 'got' && r[10] === 0) return false;
+    if (DF.status === 'pend' && r[10] > 0) return false;
+    if (DF.text) {
+      var q = DF.text.toLowerCase(), hay = (r[3] + ' ' + r[0] + ' ' + r[5] + ' ' + tname(r).join(' ')).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+}
+function agg(rows) {
+  var a = { s: rows.length, got: 0, k2: 0, k3: 0, boys: 0, girls: 0, l1: 0, m1: 0, SC: 0, ST: 0, OBC: 0, Gen: 0 };
+  rows.forEach(function (r) {
+    if (r[10] > 0) a.got++;
+    a.k2 += r[11]; a.k3 += r[12]; a.boys += r[13]; a.girls += r[14]; a.SC += r[15]; a.ST += r[16]; a.OBC += r[17]; a.Gen += r[18]; a.l1 += r[19]; a.m1 += r[20];
+  });
+  a.k = a.k2 + a.k3;
+  return a;
+}
+function groupBy(rows, idx) {
+  var m = {};
+  rows.forEach(function (r) { (m[r[idx]] = m[r[idx]] || []).push(r); });
+  return Object.keys(m).sort().map(function (k) { var a = agg(m[k]); a.name = k; return a; });
+}
+function grpTable(list, title) {
+  var h = '<div class="card"><h3>' + title + '</h3><div class="tw"><table><tr><th>' + (title.indexOf('ब्लॉक') >= 0 ? 'ब्लॉक' : 'संकुल') + '</th><th class="n">स्कूल</th><th class="n">आया</th><th class="n">बाकी</th><th style="min-width:90px">प्रगति</th><th class="n">बच्चे</th><th class="n">भाषा समूह-1</th><th class="n">गणित समूह-1</th></tr>';
+  list.forEach(function (a) {
+    var p = pct(a.got, a.s);
+    h += '<tr><td>' + esc(a.name) + '</td><td class="n">' + a.s + '</td><td class="n">' + a.got + '</td><td class="n" style="color:' + (a.s - a.got ? '#c0392b' : '#14602a') + '">' + (a.s - a.got) + '</td>' +
+      '<td><div class="bar' + (p < 30 ? ' r' : '') + '"><i style="width:' + p + '%"></i></div><span class="small">' + p + '%</span></td><td class="n">' + a.k + '</td><td class="n">' + (a.k ? pct(a.l1, a.k) + '%' : '–') + '</td><td class="n">' + (a.k ? pct(a.m1, a.k) + '%' : '–') + '</td></tr>';
+  });
+  return h + '</table></div></div>';
+}
+function renderDist() {
+  var rows = filtered(), a = agg(rows);
+  var bl = uniq(D.rows.map(function (r) { return r[1]; }));
+  var cl = DF.block ? uniq(D.rows.filter(function (r) { return r[1] === DF.block; }).map(function (r) { return r[2]; })) : [];
+  var ty = uniq(D.rows.map(function (r) { return r[4]; }));
+  var keepFocus = document.activeElement && document.activeElement.id === 'ft';
+  var h = '<div class="card"><div class="filters">' +
+    '<div><label>ब्लॉक</label><select id="fb">' + opts(bl, DF.block, 'सभी ब्लॉक') + '</select></div>' +
+    '<div><label>संकुल</label><select id="fc">' + opts(cl, DF.cluster, 'सभी संकुल') + '</select></div>' +
+    '<div><label>स्कूल का प्रकार</label><select id="fy">' + opts(ty, DF.type, 'सभी') + '</select></div>' +
+    '<div><label>स्थिति</label><select id="fs"><option value="">सभी</option><option value="got"' + (DF.status === 'got' ? ' selected' : '') + '>डेटा आ चुका</option><option value="pend"' + (DF.status === 'pend' ? ' selected' : '') + '>डेटा बाकी</option></select></div>' +
+    '<div><label>खोजें (स्कूल / UDISE / शिक्षक / CAC)</label><input type="text" id="ft" value="' + esc(DF.text) + '"></div></div>' +
+    '<div class="tl" style="margin-top:10px"><button class="btn sec" id="rf">🔄 रिफ्रेश</button><button class="btn g" id="csv">⬇ CSV डाउनलोड</button><button class="btn wa" id="wa">📲 WhatsApp सारांश</button></div></div>';
+  h += '<div class="kpis"><div class="kpi b">कुल स्कूल<b>' + a.s + '</b></div><div class="kpi g">डेटा आया<b>' + a.got + '</b></div><div class="kpi r">बाकी<b>' + (a.s - a.got) + '</b></div><div class="kpi">पूर्ण %<b>' + pct(a.got, a.s) + '%</b></div>' +
+    '<div class="kpi b">आकलित बच्चे<b>' + a.k + '</b></div><div class="kpi">कक्षा 2 / 3<b style="font-size:20px">' + a.k2 + ' / ' + a.k3 + '</b></div>' +
+    '<div class="kpi r">भाषा समूह-1<b>' + (a.k ? pct(a.l1, a.k) : 0) + '%</b></div><div class="kpi r">गणित समूह-1<b>' + (a.k ? pct(a.m1, a.k) : 0) + '%</b></div></div>';
+  h += '<div class="two"><div class="card"><h3>लिंग व वर्ग (आकलित बच्चे)</h3><div class="small">लड़के: <b>' + a.boys + '</b> · लड़कियाँ: <b>' + a.girls + '</b></div><div class="small" style="margin-top:4px">SC: <b>' + a.SC + '</b> · ST: <b>' + a.ST + '</b> · OBC: <b>' + a.OBC + '</b> · General: <b>' + a.Gen + '</b></div></div>' +
+    '<div class="card"><h3>स्कूल प्रकार अनुसार</h3><div class="small">' + groupBy(rows, 4).map(function (g) { return esc(g.name) + ': <b>' + g.got + '/' + g.s + '</b> स्कूल'; }).join('<br>') + '</div></div></div>';
+  h += grpTable(groupBy(rows, 1), 'ब्लॉक-वार प्रगति');
+  if (DF.block) h += grpTable(groupBy(rows, 2), 'संकुल-वार प्रगति (' + esc(DF.block) + ')');
+  var sorted = rows.slice().sort(function (x, y) { return (x[10] > 0) - (y[10] > 0) || x[1].localeCompare(y[1]) || x[2].localeCompare(y[2]) || x[3].localeCompare(y[3]); });
+  h += '<div class="card"><h3>स्कूल-वार विवरण (' + rows.length + ')</h3><div class="tw"><table><tr><th>स्थिति</th><th>ब्लॉक / संकुल</th><th>स्कूल</th><th>प्रकार</th><th>शिक्षक</th><th>CAC</th><th class="n">कक्षा 2</th><th class="n">कक्षा 3</th><th>अंतिम भेजा</th></tr>';
+  sorted.slice(0, LIMIT).forEach(function (r) {
+    var got = r[10] > 0;
+    var th = got ? esc(r[24]) + (r[25] ? '<br><a href="tel:' + r[25] + '">' + r[25] + '</a>' : '') : (r[9] || []).map(function (t) { return esc(t[0]) + (t[1] ? ' <a href="tel:' + t[1] + '">' + t[1] + '</a>' : ''); }).join('<br>');
+    h += '<tr><td><span class="pill ' + (got ? 'ok' : 'no') + '">' + (got ? 'आ गया' : 'बाकी') + '</span></td><td>' + esc(r[1]) + '<br><span class="small">' + esc(r[2]) + '</span></td><td>' + esc(r[3]) + '<br><span class="small">' + esc(r[0]) + '</span></td><td>' + esc(r[4]) + '</td><td>' + th + '</td><td>' + esc(r[5]) + (r[6] ? '<br><a href="tel:' + r[6] + '">' + r[6] + '</a>' : '') + '</td><td class="n">' + r[11] + '/' + r[7] + '</td><td class="n">' + r[12] + '/' + r[8] + '</td><td>' + esc(ago(r[23])) + '</td></tr>';
+  });
+  h += '</table></div>' + (sorted.length > LIMIT ? '<p><button class="btn sec" id="more">और दिखाएँ (' + (sorted.length - LIMIT) + ' बाकी)</button> <span class="small">या पूरी सूची CSV में डाउनलोड करें</span></p>' : '') + '</div>';
+  $('main').innerHTML = h;
+  $('fb').onchange = function () { DF.block = this.value; DF.cluster = ''; renderDist(); };
+  $('fc').onchange = function () { DF.cluster = this.value; renderDist(); };
+  $('fy').onchange = function () { DF.type = this.value; renderDist(); };
+  $('fs').onchange = function () { DF.status = this.value; renderDist(); };
+  var ft = $('ft'); var tm;
+  ft.oninput = function () { DF.text = this.value; clearTimeout(tm); tm = setTimeout(renderDist, 350); };
+  if (keepFocus) { ft.focus(); ft.setSelectionRange(ft.value.length, ft.value.length); }
+  $('rf').onclick = loadDist;
+  $('csv').onclick = function () { dlCsv(sorted); };
+  $('wa').onclick = function () {
+    var t = '📊 *रिमीडियल बेसलाइन आकलन — प्रगति*\n' + D.asOf + ' तक\n\nस्कूल: *' + a.got + '/' + a.s + '* (' + pct(a.got, a.s) + '%)\nआकलित बच्चे: *' + a.k + '*\n\n*ब्लॉक-वार:*\n' +
+      groupBy(rows, 1).map(function (g) { return g.name + ': ' + g.got + '/' + g.s + ' (' + pct(g.got, g.s) + '%)'; }).join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  };
+  var mb = $('more'); if (mb) mb.onclick = function () { LIMIT += 300; renderDist(); };
+}
+function csvCell(s) { s = String(s == null ? '' : s); return '"' + s.replace(/"/g, '""') + '"'; }
+function dlCsv(rows) {
+  var head = ['Status', 'Block', 'Cluster', 'UDISE', 'School', 'Type', 'Teachers', 'CAC', 'CAC Mobile', 'C2 Enrolled', 'C2 Assessed', 'C3 Enrolled', 'C3 Assessed', 'Lang Group1', 'Math Group1', 'Last Submit'];
+  var lines = [head.map(csvCell).join(',')];
+  rows.forEach(function (r) {
+    lines.push([r[10] > 0 ? 'Received' : 'Pending', r[1], r[2], r[0], r[3], r[4], (r[9] || []).map(function (t) { return t[0] + ' ' + t[1]; }).join('; '), r[5], r[6], r[7], r[11], r[8], r[12], r[19], r[20], r[23]].map(csvCell).join(','));
+  });
+  var blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  var u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = 'baseline_status.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ================= START =================
+if (MODE === 'district') { initDist(); setInterval(function () { if (D && !document.hidden && document.activeElement.id !== 'ft') loadDist(); }, 120000); }
+else { initCac(); setInterval(function () { if (D && !document.hidden) loadCluster(); }, 90000); }
+})();
+</script>
+</body>
+</html>
